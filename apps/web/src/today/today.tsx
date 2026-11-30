@@ -1,6 +1,8 @@
 import {
+  bandCaption,
   entryTotals,
   type FoodPreview,
+  type PillarKind,
   previewFromSavedItem,
   type ResolvedTargets,
   type Totals,
@@ -113,6 +115,8 @@ export function TodayScreen({
   const tgt = useTargets(targets);
   const online = useOnline();
   const foodLog = useRef<FoodLogHandle>(null);
+  // The band whose breakdown the journal shows. Not saved: nothing is on when Today opens, and it stays on across days.
+  const [band, setBand] = useState<PillarKind | null>(null);
   // A lookup is running or a sheet is open: Log now waits.
   const [foodBusy, setFoodBusy] = useState(false);
   // Log now: a copy of the item, for the device's current day whichever day is viewed.
@@ -176,6 +180,12 @@ export function TodayScreen({
             targets: tgt.state.targets,
           }
         : { status: "loading" };
+
+  // A band whose target was cleared can't stay on.
+  const shownBand =
+    loaded.status === "ready" && band !== null && loaded.targets[band] !== null
+      ? band
+      : null;
 
   const retry = () => {
     if (day.state.status === "error") day.retry();
@@ -253,7 +263,12 @@ export function TodayScreen({
       )}
       {loaded.status === "ready" && (
         <>
-          <PriceCard totals={loaded.totals} targets={loaded.targets} />
+          <PriceCard
+            totals={loaded.totals}
+            targets={loaded.targets}
+            selected={shownBand}
+            onSelect={(kind) => setBand((b) => (b === kind ? null : kind))}
+          />
           <section aria-labelledby="food-journal">
             <h2 id="food-journal" tabIndex={-1}>
               Food journal
@@ -261,14 +276,29 @@ export function TodayScreen({
             {loaded.entries.length === 0 ? (
               <p>{NOTHING_LOGGED}</p>
             ) : (
-              <EntryList
-                entries={loaded.entries}
-                online={online}
-                leaving={leaving}
-                onDelete={deleteItem}
-                logNowBlocked={foodBusy}
-                onLogNow={logNow}
-              />
+              <>
+                {Object.values(loaded.targets).some(
+                  (t) => typeof t === "number",
+                ) && (
+                  <p
+                    data-caption
+                    aria-live="polite"
+                    className="journal-caption"
+                  >
+                    {bandCaption(shownBand, loaded.targets)}
+                  </p>
+                )}
+                <EntryList
+                  entries={loaded.entries}
+                  selected={shownBand}
+                  targets={loaded.targets}
+                  online={online}
+                  leaving={leaving}
+                  onDelete={deleteItem}
+                  logNowBlocked={foodBusy}
+                  onLogNow={logNow}
+                />
+              </>
             )}
           </section>
         </>

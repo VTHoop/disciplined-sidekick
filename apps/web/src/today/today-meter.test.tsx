@@ -298,7 +298,7 @@ describe("the caption under Food journal", () => {
         calories: null,
         protein: null,
         fruitVeg: null,
-        fruitVegEdited: false,
+        fruitVegEdited: true,
       }),
     });
     expect(caption()).toBeNull();

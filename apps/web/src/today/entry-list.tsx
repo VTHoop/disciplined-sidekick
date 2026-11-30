@@ -5,6 +5,10 @@ import {
   formatKcalGrouped,
   formatProtein,
   localDate,
+  meterLabel,
+  meterLanes,
+  type PillarKind,
+  type ResolvedTargets,
 } from "@disciplined-sidekick/core";
 import { useEffect, useRef, useState } from "react";
 import { fullDay } from "../day-label";
@@ -162,9 +166,44 @@ function ItemPanel({
   );
 }
 
+/** The item's lanes for the band that's on, in a well; the full width of a lane is the whole day. */
+function Meter({
+  item,
+  selected,
+  targets,
+}: {
+  item: DayItem;
+  selected: PillarKind;
+  targets: ResolvedTargets;
+}) {
+  const lanes = meterLanes(selected, item, targets);
+  return (
+    <span
+      data-meter
+      role="img"
+      aria-label={meterLabel(lanes)}
+      className="meter"
+    >
+      {lanes.map((lane) => (
+        <span key={lane.pillar} data-lane={lane.pillar} className="meter-lane">
+          {lane.share > 0 && (
+            <span
+              data-lane-fill
+              className="meter-fill"
+              style={{ width: `${lane.fill * 100}%` }}
+            />
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function Item({
   entryId,
   item,
+  selected,
+  targets,
   online,
   leaving,
   open,
@@ -176,6 +215,8 @@ function Item({
 }: {
   entryId: string;
   item: DayItem;
+  selected: PillarKind | null;
+  targets: ResolvedTargets;
   online: boolean;
   logNowBlocked: boolean;
   onLogNow: (item: DayItem, handlers: CopyHandlers) => void;
@@ -218,7 +259,14 @@ function Item({
             <span data-item-name className="food-item-name">
               {label}
             </span>
-            <span className="num">{formatKcalGrouped(item.kcal)} kcal</span>
+            <span className="num">
+              {item.estimated && (
+                <span role="img" aria-label="about" className="approx">
+                  ≈
+                </span>
+              )}
+              {formatKcalGrouped(item.kcal)} kcal
+            </span>
           </span>
           <span data-line className="food-item-line food-item-detail">
             <span data-item-detail className="num">
@@ -229,15 +277,14 @@ function Item({
                   <span className="mark">est. portion</span>
                 </>
               )}
-              , {formatProtein(item.protein)} g protein
+              {selected === "fruitVeg"
+                ? item.fruitVegG > 0 && ", all fruit & veg"
+                : `, ${formatProtein(item.protein)} g protein`}
             </span>
-            {item.estimated && (
-              <span className="sticker sticker-estimated">Estimated</span>
-            )}
-            {item.fruitVegG > 0 && (
-              <span className="sticker sticker-produce">Fruit/veg</span>
-            )}
           </span>
+          {selected && (
+            <Meter item={item} selected={selected} targets={targets} />
+          )}
         </span>
         <svg
           className="food-item-chevron"
@@ -275,6 +322,8 @@ function Item({
 /** Entries newest first, each with all its items. */
 export function EntryList({
   entries,
+  selected,
+  targets,
   online,
   leaving,
   onDelete,
@@ -282,6 +331,9 @@ export function EntryList({
   onLogNow,
 }: {
   entries: DayEntry[];
+  /** The pillar band that's on, whose share each row shows. */
+  selected: PillarKind | null;
+  targets: ResolvedTargets;
   online: boolean;
   leaving: ReadonlySet<string>;
   onDelete: (entryId: string, position: number) => Promise<void>;
@@ -319,6 +371,8 @@ export function EntryList({
                       key={item.position}
                       entryId={entry.id}
                       item={item}
+                      selected={selected}
+                      targets={targets}
                       online={online}
                       leaving={leaving.has(key)}
                       open={openKey === key}

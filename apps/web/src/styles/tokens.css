@@ -37,6 +37,9 @@
   --color-sticker-reached: #8fd3c4;
   --color-sticker-ink: #1f3324;
 
+  --color-meter-well: light-dark(#e9ece4, #141c17);
+  --color-meter-shadow: light-dark(#b9c0b4, #0a0f0c);
+  --color-meter-edge: light-dark(#5f7062, #a9b8a6);
   --color-status-offline: light-dark(#7a5c00, #f6da72);
   --color-danger: light-dark(#a11a1a, #ff8a80);
 
