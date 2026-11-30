@@ -293,6 +293,13 @@ describe("today.css visual separation", () => {
     expect(declsFor(css(), ".pillar-button")["box-shadow"]).toBeUndefined();
   });
 
+  it("draws the keyboard focus ring inside the band, clear of the card's clipping and the pressed outline", () => {
+    const focus = declsFor(css(), ".pillar-button:focus-visible");
+    expect(focus["outline-offset"]).toMatch(/^-/);
+    expect(focus.outline).toContain("var(--color-action)");
+    expect(focus["z-index"]).toBeDefined();
+  });
+
   it("draws the eye as an outline when off and white on an ink circle when on", () => {
     expect(declsFor(css(), '.pillar-eye[data-eye="on"]').background).toBe(
       "var(--color-ink)",
