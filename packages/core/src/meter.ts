@@ -1,4 +1,4 @@
-import type { Totals } from "./nutrition.js";
+import { formatKcalGrouped, type Totals } from "./nutrition.js";
 import type { PillarKind } from "./pillars.js";
 import type { ResolvedTargets } from "./targets.js";
 
@@ -17,8 +17,6 @@ const LANE_NAME: Record<PillarKind, string> = {
   protein: "protein goal",
   fruitVeg: "fruit & veg goal",
 };
-
-const grouped = (n: number) => n.toLocaleString("en-US");
 
 /** An item's share of a target: amount ÷ target. */
 export function shareOf(amount: number, target: number): number {
@@ -78,11 +76,11 @@ export function bandCaption(
     return "Tap a band above to see which foods filled it, and what they cost.";
   }
   if (selected === "calories") {
-    return `Each food's share of your ${grouped(targets.calories ?? 0)} kcal limit. ${FULL_BAR}`;
+    return `Each food's share of your ${formatKcalGrouped(targets.calories ?? 0)} kcal limit. ${FULL_BAR}`;
   }
   const word = selected === "protein" ? "protein" : "fruit & veg";
   if (targets.calories === null) {
-    return `Each food's share of your ${grouped(targets[selected] ?? 0)} g ${word} goal. ${FULL_BAR}`;
+    return `Each food's share of your ${formatKcalGrouped(targets[selected] ?? 0)} g ${word} goal. ${FULL_BAR}`;
   }
   return `Each food's share of your day: calories on top, ${word} below. ${FULL_BAR}`;
 }

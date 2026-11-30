@@ -159,7 +159,7 @@ describe("food.css", () => {
 
     it("hides the card on a viewport 540 px tall or less and keeps one row visible", () => {
       const media = extractBlock(css(), /@media\s*\(max-height:\s*540px\)/);
-      expect(media, "@media (max-height: 480px)").toBeTruthy();
+      expect(media, "@media (max-height: 540px)").toBeTruthy();
       expect(media?.inner).toMatch(
         /\.food-sheet-card\s*\{[^}]*display\s*:\s*none/,
       );
