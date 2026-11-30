@@ -58,9 +58,17 @@ const GRAPHIC_PAIRS: [string, string][] = [
   ["status-offline", "surface-ground"],
   ["status-offline", "surface-raised"],
   ["sticker-produce-ring", "sticker-produce"],
+  // A lane's edge against the well it sits in.
+  ["meter-edge", "meter-well"],
+  ["meter-edge", "surface-raised"],
   ...PILLARS.flatMap((p): [string, string][] => [
     [`pillar-${p}-edge`, `pillar-${p}-track`],
     [`pillar-${p}-edge`, `pillar-${p}-fill`],
+    // The ink outline of the band that's on, against each band's track and fill.
+    ["ink", `pillar-${p}-track`],
+    ["ink", `pillar-${p}-fill`],
+    // The lane's fill edge against its fill.
+    ["meter-edge", `pillar-${p}-fill`],
   ]),
 ];
 

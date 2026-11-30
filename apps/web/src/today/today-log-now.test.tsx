@@ -151,7 +151,8 @@ describe("Log now preview", () => {
         }) as HTMLInputElement
       ).value,
     ).toBe("170");
-    expect(within(dialog).getByText("Estimated")).toBeTruthy();
+    expect(within(dialog).queryByText("Estimated")).toBeNull();
+    expect(within(dialog).getByLabelText("about")).toBeTruthy();
     expect(within(dialog).getByText("est. portion")).toBeTruthy();
     expect(food.parse).not.toHaveBeenCalled();
   });

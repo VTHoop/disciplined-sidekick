@@ -86,7 +86,7 @@ describe("Today accessibility", () => {
     expect(screen.getByRole("link", { name: "Set a target" })).toBeTruthy();
   });
 
-  it("does not announce stickers twice on entry items either", async () => {
+  it("reads an estimated item's ≈ as about, once, with no stickers", async () => {
     setNow(2026, 10, 30);
     renderToday({
       entries: createFakeEntries({
@@ -98,8 +98,9 @@ describe("Today accessibility", () => {
       }),
     });
     await loaded();
-    // One Estimated sticker, once, in the item's own text.
-    expect(screen.getAllByText("Estimated")).toHaveLength(1);
+    expect(screen.queryByText("Estimated")).toBeNull();
+    expect(screen.queryByText("Fruit/veg")).toBeNull();
+    expect(screen.getAllByLabelText("about")).toHaveLength(1);
   });
 
   it("reports on the row button whether the row is open, and keeps the whole row one button", async () => {

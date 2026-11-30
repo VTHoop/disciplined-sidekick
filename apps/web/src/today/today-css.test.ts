@@ -285,6 +285,26 @@ describe("today.css visual separation", () => {
     );
   });
 
+  it("outlines the band that's on with 2 px of ink, and no other", () => {
+    const on = declsFor(css(), '.pillar-button[aria-pressed="true"]');
+    expect(on["box-shadow"]).toBe(
+      "inset 0 0 0 var(--border-heavy) var(--color-ink)",
+    );
+    expect(declsFor(css(), ".pillar-button")["box-shadow"]).toBeUndefined();
+  });
+
+  it("draws the eye as an outline when off and white on an ink circle when on", () => {
+    expect(declsFor(css(), '.pillar-eye[data-eye="on"]').background).toBe(
+      "var(--color-ink)",
+    );
+    expect(declsFor(css(), '.pillar-eye[data-eye="on"]').color).toBe(
+      "var(--color-surface-raised)",
+    );
+    expect(declsFor(css(), ".pillar-eye").color).toBe(
+      "var(--color-ink-muted-on-pillar)",
+    );
+  });
+
   it("edges the composer with a heavy line across the screen", () => {
     const composer = declsFor(css(), ".today-composer");
     expect(composer["border-top"]).toBe(

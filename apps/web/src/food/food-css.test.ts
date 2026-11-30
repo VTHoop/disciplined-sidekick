@@ -16,6 +16,26 @@ function rules(source: string) {
   }));
 }
 
+describe("food.css meter", () => {
+  it("sets the meter in a recessed well with a soft inner shadow", () => {
+    const well = declsFor(css(), ".meter");
+    expect(well.background).toBe("var(--color-meter-well)");
+    expect(well["box-shadow"]).toContain("inset");
+    expect(well["box-shadow"]).toContain("var(--color-meter-shadow)");
+  });
+
+  it("makes lanes 7 px tall, filled with the pillar's fill and a faint dark edge", () => {
+    expect(declsFor(css(), ".meter-lane").height).toBe("7px");
+    const fill = declsFor(css(), ".meter-fill");
+    expect(fill.background).toBe("var(--pillar-fill)");
+    expect(fill["box-shadow"]).toContain("var(--color-meter-edge)");
+  });
+
+  it("shows any share above 0 as at least a 3 px stub", () => {
+    expect(declsFor(css(), ".meter-fill")["min-width"]).toBe("3px");
+  });
+});
+
 describe("food.css", () => {
   it("is loaded by the food log", () => {
     expect(readWeb("src/food/food-log.tsx")).toMatch(

@@ -141,7 +141,7 @@ describe("Today's entry list", () => {
     expect(screen.getByText("Chobani Plain greek yogurt")).toBeTruthy();
   });
 
-  it("marks estimated items, guessed portions and fruit & veg on line 2, several on one item", async () => {
+  it("marks an estimated item with ≈ before its kcal and a guessed portion on line 2, with no stickers", async () => {
     setNow(2026, 10, 30);
     renderToday({
       entries: createFakeEntries({
@@ -166,16 +166,16 @@ describe("Today's entry list", () => {
       ...document.querySelectorAll<HTMLElement>("[data-item]"),
     ] as [HTMLElement, HTMLElement];
     const line2 = first.querySelectorAll("[data-line]")[1] as HTMLElement;
-    for (const label of ["Estimated", "Fruit/veg"]) {
-      const sticker = within(line2).getByText(label);
-      expect(sticker.classList.contains("sticker")).toBe(true);
-    }
-    expect(within(first).queryByText(/fruit\/veg$/)).toBeNull();
+    expect(first.querySelector(".sticker")).toBeNull();
+    expect(within(first).queryByText("Estimated")).toBeNull();
+    expect(within(first).queryByText("Fruit/veg")).toBeNull();
+    const line1 = first.querySelectorAll("[data-line]")[0] as HTMLElement;
+    expect(within(line1).getByLabelText("about").textContent).toBe("≈");
+    expect(line1.textContent).toContain("≈");
     expect(first.textContent).not.toContain("70 g fruit/veg");
     expect(line2.textContent).toContain("85 g");
     expect(within(line2).getByText("est. portion")).toBeTruthy();
-    expect(within(second).queryByText("Estimated")).toBeNull();
-    expect(within(second).queryByText("Fruit/veg")).toBeNull();
+    expect(within(second).queryByLabelText("about")).toBeNull();
     expect(within(second).queryByText("est. portion")).toBeNull();
   });
 
