@@ -31,6 +31,11 @@ describe("food.css meter", () => {
     expect(fill["box-shadow"]).toContain("var(--color-meter-edge)");
   });
 
+  it("lays the lanes and their fills out as boxes, since both are spans and an inline span ignores width and height", () => {
+    expect(declsFor(css(), ".meter").display).toBe("grid");
+    expect(declsFor(css(), ".meter-fill").display).toBe("block");
+  });
+
   it("shows any share above 0 as at least a 3 px stub", () => {
     expect(declsFor(css(), ".meter-fill")["min-width"]).toBe("3px");
   });

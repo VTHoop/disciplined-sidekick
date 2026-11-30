@@ -212,6 +212,8 @@
 
 /* Any share above 0 shows at least a 3 px stub. */
 .meter-fill {
+  /* A span is inline, which ignores width and height. */
+  display: block;
   box-sizing: border-box;
   height: 100%;
   min-width: 3px;
