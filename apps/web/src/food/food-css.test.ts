@@ -16,6 +16,59 @@ function rules(source: string) {
   }));
 }
 
+describe("food.css meter", () => {
+  it("sets the bar in a recessed 12 px well with a soft inner shadow", () => {
+    const well = declsFor(css(), ".meter");
+    expect(well.height).toBe("12px");
+    expect(well.background).toBe("var(--color-meter-well)");
+    expect(well["box-shadow"]).toContain("inset");
+    expect(well["box-shadow"]).toContain("var(--color-meter-shadow)");
+  });
+
+  it("lays the bar out as boxes, since its parts are spans and an inline span ignores width and height", () => {
+    expect(declsFor(css(), ".meter").position).toBe("relative");
+    expect(declsFor(css(), ".meter-fill").display).toBe("block");
+  });
+
+  it("fills in the selected band's colour only, with a faint dark edge and no calorie fill", () => {
+    const fill = declsFor(css(), ".meter-fill");
+    expect(fill.height).toBe("100%");
+    expect(fill["box-shadow"]).toContain("var(--color-meter-edge)");
+    expect(declsFor(css(), '.meter-fill[data-fill="protein"]').background).toBe(
+      "var(--color-pillar-protein-fill)",
+    );
+    expect(
+      declsFor(css(), '.meter-fill[data-fill="fruitVeg"]').background,
+    ).toBe("var(--color-pillar-produce-fill)");
+    expect(declsFor(css(), '.meter-fill[data-fill="calories"]')).toEqual({});
+    expect(css()).not.toContain("pillar-energy-fill)");
+  });
+
+  it("draws the 1× tick across the well's full height in the meter edge colour, which reaches 3:1 against the well and the fill", () => {
+    const tick = declsFor(css(), ".meter-tick");
+    expect(tick.position).toBe("absolute");
+    expect(tick.top).toBe("0");
+    expect(tick.bottom).toBe("0");
+    expect(tick.background).toBe("var(--color-meter-edge)");
+  });
+
+  it("has no centre line or halves any more", () => {
+    expect(css()).not.toContain(".meter-centre");
+    expect(css()).not.toContain(".meter-half");
+  });
+
+  it("prints the ratio in ink, which reaches 4.5:1 on the row", () => {
+    expect(declsFor(css(), ".meter-ratio").color).toBe("var(--color-ink)");
+  });
+
+  it("gives the ratio a fixed width that doesn't shrink, so every row's well is the same length and its 1× tick lines up", () => {
+    const ratio = declsFor(css(), ".meter-ratio");
+    expect(ratio.flex).toBe("none");
+    expect(ratio.width).toBe("3.5rem");
+    expect(ratio["white-space"]).toBeUndefined();
+  });
+});
+
 describe("food.css", () => {
   it("is loaded by the food log", () => {
     expect(readWeb("src/food/food-log.tsx")).toMatch(
@@ -139,7 +192,7 @@ describe("food.css", () => {
 
     it("hides the card on a viewport 540 px tall or less and keeps one row visible", () => {
       const media = extractBlock(css(), /@media\s*\(max-height:\s*540px\)/);
-      expect(media, "@media (max-height: 480px)").toBeTruthy();
+      expect(media, "@media (max-height: 540px)").toBeTruthy();
       expect(media?.inner).toMatch(
         /\.food-sheet-card\s*\{[^}]*display\s*:\s*none/,
       );

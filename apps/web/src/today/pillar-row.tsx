@@ -23,6 +23,27 @@ interface Props {
   target: number | null;
   /** The unsaved entry's amount, on the "just logged" sheet. */
   entry?: number;
+  /** This band is the one on. */
+  on?: boolean;
+  /** Makes the band a toggle; Today's card only. */
+  onToggle?: () => void;
+}
+
+/** A horizontal-bars glyph beside the band's name: outline when off, white on a filled circle when on. */
+function BarsGlyph({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-glyph={on ? "on" : "off"}
+      className="pillar-glyph"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+        <line x1="4" y1="7" x2="20" y2="7" />
+        <line x1="4" y1="12" x2="15" y2="12" />
+        <line x1="4" y1="17" x2="18" y2="17" />
+      </svg>
+    </span>
+  );
 }
 
 /** The share with its amount ("+677") apart from the rest, so a compact band can show just the amount. */
@@ -40,16 +61,22 @@ function ShareText({ text }: { text: string }) {
  * One pillar: a single sentence for assistive tech, and a visual (name, figure,
  * stickers, sub-label, bar) hidden from it so nothing is announced twice.
  */
-export function PillarRow({ kind, total, target, entry }: Props) {
+export function PillarRow({ kind, total, target, entry, on, onToggle }: Props) {
   const previewing = entry !== undefined;
   const p = previewPillar(kind, total, entry ?? 0, target);
   const { after, hatch, shareText } = p;
   const solid = hatch ? hatch.from : after.fill;
-  return (
-    <li data-pillar={kind} className={`pillar pillar-${TRACK[kind]}`}>
-      <p className="sr-only">
+  // Only Today's Protein and Fruit & veg bands with a target toggle; Calories never does, and the "just logged" card passes no onToggle.
+  const toggles =
+    onToggle !== undefined &&
+    kind !== "calories" &&
+    target !== null &&
+    !previewing;
+  const content = (
+    <>
+      <span className="sr-only">
         {pillarSentence(after, { added: previewing ? p.added : 0 })}
-      </p>
+      </span>
       <span aria-hidden="true" className="pillar-name">
         {PILLAR_LABEL[kind]}
       </span>
@@ -57,6 +84,7 @@ export function PillarRow({ kind, total, target, entry }: Props) {
         {formatPillarFigure(kind, after.total)}
       </span>
       <span aria-hidden="true" className="pillar-stickers">
+        {toggles && <BarsGlyph on={on === true} />}
         {after.over > 0 && (
           <span className="sticker sticker-over">
             {formatPillarFigure(kind, after.over)} over
@@ -102,6 +130,25 @@ export function PillarRow({ kind, total, target, entry }: Props) {
           />
         )}
       </div>
+    </>
+  );
+  return (
+    <li
+      data-pillar={kind}
+      className={`pillar pillar-${TRACK[kind]}${toggles ? " pillar-toggle" : ""}`}
+    >
+      {toggles ? (
+        <button
+          type="button"
+          className="pillar-button"
+          aria-pressed={on === true}
+          onClick={onToggle}
+        >
+          {content}
+        </button>
+      ) : (
+        content
+      )}
     </li>
   );
 }

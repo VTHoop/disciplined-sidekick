@@ -5,6 +5,9 @@ import {
   formatKcalGrouped,
   formatProtein,
   localDate,
+  type RatioBand,
+  type ResolvedTargets,
+  ratioBar,
 } from "@disciplined-sidekick/core";
 import { useEffect, useRef, useState } from "react";
 import { fullDay } from "../day-label";
@@ -162,9 +165,50 @@ function ItemPanel({
   );
 }
 
+/** The item's per-calorie bar for the band that's on: empty at 0×, full at the cap, with a tick at 1×; the ratio is printed after the well. */
+function Meter({
+  item,
+  selected,
+  targets,
+}: {
+  item: DayItem;
+  selected: RatioBand;
+  targets: ResolvedTargets;
+}) {
+  const bar = ratioBar(selected, item, targets);
+  return (
+    <span data-meter-row className="meter-row">
+      <span data-meter role="img" aria-label={bar.label} className="meter">
+        {bar.fill > 0 && (
+          <span
+            data-fill={selected}
+            className="meter-fill"
+            style={{ width: `${bar.fill * 100}%` }}
+          />
+        )}
+        <span
+          data-tick
+          className="meter-tick"
+          style={{ left: `${bar.tick * 100}%` }}
+        />
+      </span>
+      {/* Empty for 0 kcal, but still there so every row's 1× tick sits in the same place. */}
+      <span
+        {...(bar.text ? { "data-ratio": "" } : {})}
+        aria-hidden="true"
+        className="meter-ratio num"
+      >
+        {bar.text}
+      </span>
+    </span>
+  );
+}
+
 function Item({
   entryId,
   item,
+  selected,
+  targets,
   online,
   leaving,
   open,
@@ -176,6 +220,8 @@ function Item({
 }: {
   entryId: string;
   item: DayItem;
+  selected: RatioBand | null;
+  targets: ResolvedTargets;
   online: boolean;
   logNowBlocked: boolean;
   onLogNow: (item: DayItem, handlers: CopyHandlers) => void;
@@ -218,7 +264,14 @@ function Item({
             <span data-item-name className="food-item-name">
               {label}
             </span>
-            <span className="num">{formatKcalGrouped(item.kcal)} kcal</span>
+            <span className="num">
+              {item.estimated && (
+                <span role="img" aria-label="about" className="approx">
+                  ≈
+                </span>
+              )}
+              {formatKcalGrouped(item.kcal)} kcal
+            </span>
           </span>
           <span data-line className="food-item-line food-item-detail">
             <span data-item-detail className="num">
@@ -229,15 +282,14 @@ function Item({
                   <span className="mark">est. portion</span>
                 </>
               )}
-              , {formatProtein(item.protein)} g protein
+              {selected === "fruitVeg"
+                ? item.fruitVegG > 0 && ", all fruit & veg"
+                : `, ${formatProtein(item.protein)} g protein`}
             </span>
-            {item.estimated && (
-              <span className="sticker sticker-estimated">Estimated</span>
-            )}
-            {item.fruitVegG > 0 && (
-              <span className="sticker sticker-produce">Fruit/veg</span>
-            )}
           </span>
+          {selected && (
+            <Meter item={item} selected={selected} targets={targets} />
+          )}
         </span>
         <svg
           className="food-item-chevron"
@@ -275,6 +327,8 @@ function Item({
 /** Entries newest first, each with all its items. */
 export function EntryList({
   entries,
+  selected,
+  targets,
   online,
   leaving,
   onDelete,
@@ -282,6 +336,9 @@ export function EntryList({
   onLogNow,
 }: {
   entries: DayEntry[];
+  /** The band that's on, whose per-calorie ratio each row shows. */
+  selected: RatioBand | null;
+  targets: ResolvedTargets;
   online: boolean;
   leaving: ReadonlySet<string>;
   onDelete: (entryId: string, position: number) => Promise<void>;
@@ -319,6 +376,8 @@ export function EntryList({
                       key={item.position}
                       entryId={entry.id}
                       item={item}
+                      selected={selected}
+                      targets={targets}
                       online={online}
                       leaving={leaving.has(key)}
                       open={openKey === key}

@@ -326,19 +326,22 @@ describe("the preview sheet", () => {
     expect(totals).toContain("150 g fruit/veg");
   });
 
-  it("marks an estimated item with the Estimated sticker and its explanation", async () => {
+  it("marks an estimated item with ≈ before its kcal, read as about, and its explanation", async () => {
     const food = createFakeFood(withEstimate());
     const { openSheet } = setup({ food });
     const dialog = await openSheet();
 
     const eggs = itemRow(dialog, "2 eggs");
-    expect(within(eggs).getByText("Estimated")).toBeTruthy();
+    expect(within(eggs).queryByText("Estimated")).toBeNull();
+    expect(within(eggs).getByLabelText("about").textContent).toBe("≈");
+    expect(eggs.querySelector("[data-item-kcal]")?.textContent).toMatch(/^≈/);
     expect(eggs.textContent).toContain(
       "No USDA match, so this is an AI estimate.",
     );
 
     const berries = itemRow(dialog, "150 g blueberries");
-    expect(within(berries).queryByText("Estimated")).toBeNull();
+    expect(within(berries).queryByLabelText("about")).toBeNull();
+    expect(within(berries).queryByText("Fruit/veg")).toBeNull();
     expect(berries.textContent).not.toContain("No USDA match");
   });
 
@@ -403,7 +406,7 @@ describe("the preview sheet", () => {
       const { openSheet } = setup({ food: createFakeFood(withBrandItems()) });
       const dialog = await openSheet();
       const row = itemRow(dialog, "Pura Vida Provençale vegetables");
-      expect(within(row).getByText("Estimated")).toBeTruthy();
+      expect(within(row).getByLabelText("about")).toBeTruthy();
       expect(row.textContent).toContain(
         "No Pura Vida match in USDA, so this is an AI estimate.",
       );
@@ -413,42 +416,45 @@ describe("the preview sheet", () => {
       const { openSheet } = setup({ food: createFakeFood(withBrandItems()) });
       const dialog = await openSheet();
       const row = itemRow(dialog, "Chipotle White rice");
-      expect(within(row).getByText("Estimated")).toBeTruthy();
+      expect(within(row).getByLabelText("about")).toBeTruthy();
       expect(row.textContent).toContain(
         "Restaurant item, so this is an AI estimate.",
       );
       expect(row.textContent).not.toContain("No USDA match");
     });
 
-    it("gives a branded USDA match no Estimated sticker and no reason line", async () => {
+    it("gives a branded USDA match no ≈ and no reason line", async () => {
       const { openSheet } = setup({ food: createFakeFood(withBrandItems()) });
       const dialog = await openSheet();
       const row = itemRow(dialog, "Chobani Plain greek yogurt");
-      expect(within(row).queryByText("Estimated")).toBeNull();
+      expect(within(row).queryByLabelText("about")).toBeNull();
       expect(row.textContent).not.toMatch(/AI estimate/);
     });
   });
 
-  it("marks guessed grams with est. portion, separately from Estimated", async () => {
+  it("marks guessed grams with est. portion, separately from ≈", async () => {
     const food = createFakeFood(withEstimate());
     const { openSheet } = setup({ food });
     const dialog = await openSheet();
 
     const eggs = itemRow(dialog, "2 eggs");
     expect(within(eggs).getByText("est. portion")).toBeTruthy();
-    expect(within(eggs).getByText("Estimated")).toBeTruthy();
+    expect(within(eggs).getByLabelText("about")).toBeTruthy();
     const berries = itemRow(dialog, "150 g blueberries");
     expect(within(berries).queryByText("est. portion")).toBeNull();
   });
 
-  it("gives every sticker text, not colour alone", async () => {
+  it("shows no Estimated or Fruit/veg stickers, keeping the fruit/veg grams in the detail line", async () => {
     const food = createFakeFood(withEstimate());
     const { openSheet } = setup({ food });
     const dialog = await openSheet();
-    const stickers = dialog.querySelectorAll("[data-sticker]");
-    // Estimated and est. portion on the eggs, fruit/veg on the blueberries.
-    expect(stickers.length).toBe(3);
-    for (const s of stickers) expect(s.textContent?.trim()).toBeTruthy();
+    expect(within(dialog).queryByText("Estimated")).toBeNull();
+    expect(dialog.querySelector(".sticker")).toBeNull();
+    // Only the est. portion mark is left, on the eggs.
+    expect(dialog.querySelectorAll("[data-sticker]")).toHaveLength(1);
+    expect(itemRow(dialog, "150 g blueberries").textContent).toContain(
+      "150 g fruit/veg",
+    );
   });
 
   it("moves focus into the sheet when it opens", async () => {

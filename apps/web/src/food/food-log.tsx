@@ -103,22 +103,10 @@ function Item({
         <span aria-hidden="true">g</span>
       </span>
       <span data-item-name className="food-sheet-item-name">
-        <span className="food-sheet-item-label">
-          {label}
-          {item.estimated && (
-            <span data-sticker className="sticker sticker-estimated">
-              Estimated
-            </span>
-          )}
-          {item.fruitVegG > 0 && (
-            <span data-sticker className="sticker sticker-produce">
-              {fruitVeg(item.fruitVegG)}
-            </span>
-          )}
-        </span>
+        <span className="food-sheet-item-label">{label}</span>
         <span className="food-item-detail num">
           {protein(item.protein)}
-          {item.fruitVegG === 0 && `, ${fruitVeg(0)}`}
+          {`, ${fruitVeg(item.fruitVegG)}`}
           {item.portionEstimated && (
             <>
               {" "}
@@ -131,6 +119,11 @@ function Item({
         </span>
       </span>
       <span data-item-kcal className="num">
+        {item.estimated && (
+          <span role="img" aria-label="about" className="approx">
+            ≈
+          </span>
+        )}
         {kcal(item.kcal)}
       </span>
       {error && (
