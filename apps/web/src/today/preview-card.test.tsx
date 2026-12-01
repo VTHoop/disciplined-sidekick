@@ -200,10 +200,10 @@ describe("Preview day", () => {
     expect(within(dialog).getByText("For Friday, October 30")).toBeTruthy();
   });
 
-  it("can't be tapped and shows no eyes", async () => {
+  it("can't be tapped and shows no glyphs", async () => {
     const { dialog } = await openPreview({ entries: dayWith(1000) });
     expect(dialog.querySelector(".pillars button")).toBeNull();
-    expect(dialog.querySelector("[data-eye]")).toBeNull();
+    expect(dialog.querySelector("[data-glyph]")).toBeNull();
     expect(dialog.querySelector("[aria-pressed]")).toBeNull();
   });
 });

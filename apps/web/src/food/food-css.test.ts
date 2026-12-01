@@ -17,27 +17,49 @@ function rules(source: string) {
 }
 
 describe("food.css meter", () => {
-  it("sets the meter in a recessed well with a soft inner shadow", () => {
+  it("sets the bar in a recessed 12 px well with a soft inner shadow", () => {
     const well = declsFor(css(), ".meter");
+    expect(well.height).toBe("12px");
     expect(well.background).toBe("var(--color-meter-well)");
     expect(well["box-shadow"]).toContain("inset");
     expect(well["box-shadow"]).toContain("var(--color-meter-shadow)");
   });
 
-  it("makes lanes 7 px tall, filled with the pillar's fill and a faint dark edge", () => {
-    expect(declsFor(css(), ".meter-lane").height).toBe("7px");
-    const fill = declsFor(css(), ".meter-fill");
-    expect(fill.background).toBe("var(--pillar-fill)");
-    expect(fill["box-shadow"]).toContain("var(--color-meter-edge)");
-  });
-
-  it("lays the lanes and their fills out as boxes, since both are spans and an inline span ignores width and height", () => {
-    expect(declsFor(css(), ".meter").display).toBe("grid");
+  it("lays the bar out as boxes, since its parts are spans and an inline span ignores width and height", () => {
+    expect(declsFor(css(), ".meter").display).toBe("flex");
+    expect(declsFor(css(), ".meter-half").display).toBe("flex");
     expect(declsFor(css(), ".meter-fill").display).toBe("block");
   });
 
-  it("shows any share above 0 as at least a 3 px stub", () => {
-    expect(declsFor(css(), ".meter-fill")["min-width"]).toBe("3px");
+  it("splits the well into two equal halves, the left one filling from the centre outwards", () => {
+    expect(declsFor(css(), ".meter-half").flex).toBe("1 1 0");
+    expect(
+      declsFor(css(), '.meter-half[data-half="left"]')["justify-content"],
+    ).toBe("flex-end");
+  });
+
+  it("draws the 1× line in the meter edge colour, which reaches 3:1 against the well and both fills", () => {
+    expect(declsFor(css(), ".meter-centre").background).toBe(
+      "var(--color-meter-edge)",
+    );
+  });
+
+  it("fills the left in the calorie fill, the right in the band's own, each with a faint dark edge", () => {
+    const fill = declsFor(css(), ".meter-fill");
+    expect(fill["box-shadow"]).toContain("var(--color-meter-edge)");
+    expect(
+      declsFor(css(), '.meter-fill[data-fill="calories"]').background,
+    ).toBe("var(--color-pillar-energy-fill)");
+    expect(declsFor(css(), '.meter-fill[data-fill="protein"]').background).toBe(
+      "var(--color-pillar-protein-fill)",
+    );
+    expect(
+      declsFor(css(), '.meter-fill[data-fill="fruitVeg"]').background,
+    ).toBe("var(--color-pillar-produce-fill)");
+  });
+
+  it("prints the ratio in ink, which reaches 4.5:1 on the row", () => {
+    expect(declsFor(css(), ".meter-ratio").color).toBe("var(--color-ink)");
   });
 });
 

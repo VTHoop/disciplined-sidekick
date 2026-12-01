@@ -65,6 +65,55 @@ export function meterLabel(lanes: readonly MeterLane[]): string {
   return `${lanes.map((l) => `${formatShare(l.share)} of ${l.name}`).join(", ")}.`;
 }
 
+/** The bands whose rows show a per-calorie ratio. */
+export type RatioBand = "protein" | "fruitVeg";
+
+/** The calorie limit the ratio uses when none is set. */
+export const DEFAULT_CALORIE_LIMIT = 2000;
+
+/** The ratio at which the right half is full: 3× for protein, 12× for fruit & veg. */
+export const RATIO_CAP: Record<RatioBand, number> = {
+  protein: 3,
+  fruitVeg: 12,
+};
+
+/** A row's per-calorie bar for the band that's on. */
+export interface RatioBar {
+  /** (amount ÷ goal) ÷ (kcal ÷ calorie limit); null for a food with 0 kcal. */
+  ratio: number | null;
+  /** How much of the left half is filled, 0 to 1. */
+  left: number;
+  /** How much of the right half is filled, 0 to 1. */
+  right: number;
+  /** The printed ratio, e.g. "2.4×"; empty for a food with 0 kcal. */
+  text: string;
+  /** The bar in words for assistive tech. */
+  label: string;
+}
+
+/** The food's share of the goal ÷ its share of the calorie limit; null for 0 kcal or no goal. */
+export function perCalorieRatio(
+  _band: RatioBand,
+  _item: Totals,
+  _targets: ResolvedTargets,
+): number | null {
+  throw new Error("not implemented");
+}
+
+/** The printed ratio: "2.4×", "12×", "0×", "under 0.1×"; empty for null. */
+export function formatRatio(_ratio: number | null): string {
+  throw new Error("not implemented");
+}
+
+/** The row's bar: fills, printed ratio and text equivalent. */
+export function ratioBar(
+  _band: RatioBand,
+  _item: Totals,
+  _targets: ResolvedTargets,
+): RatioBar {
+  throw new Error("not implemented");
+}
+
 const FULL_BAR = "A full bar is the whole day.";
 
 /** The one-line caption for the journal under the band that's on. */
