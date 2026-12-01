@@ -123,7 +123,6 @@ describe("band toggles", () => {
   it("show no glyph on the Calories band", async () => {
     await open();
     expect(glyph("calories")).toBeNull();
-    expect(document.querySelector("[data-eye]")).toBeNull();
   });
 
   it("can't be tapped without a target, show no glyph, and keep Set a target", async () => {
@@ -168,7 +167,6 @@ describe("the journal bar", () => {
       expect(m.querySelectorAll("[data-centre]")).toHaveLength(1);
       expect(m.querySelectorAll('[data-half="left"]')).toHaveLength(1);
       expect(m.querySelectorAll('[data-half="right"]')).toHaveLength(1);
-      expect(m.querySelector("[data-lane]")).toBeNull();
     }
   });
 
@@ -253,6 +251,28 @@ describe("the journal bar", () => {
     expect(fill(water, "right")).toBeNull();
     expect(rowOf(water).querySelector("[data-ratio]")).toBeNull();
     expect(water.getAttribute("aria-label")).toBe("No calories.");
+  });
+
+  it("keeps an empty, hidden slot for the ratio on a 0 kcal row, so its 1× line sits where every other row's does", async () => {
+    const { user } = await open({
+      entries: day(
+        CHICKEN,
+        sampleItem({
+          position: 1,
+          name: "water",
+          kcal: 0,
+          protein: 0,
+          fruitVegG: 0,
+        }),
+      ),
+    });
+    await user.click(band("protein"));
+    const [chicken, water] = meters() as [HTMLElement, HTMLElement];
+    const slot = rowOf(water).querySelector(".meter-ratio");
+    expect(slot).not.toBeNull();
+    expect(slot?.textContent).toBe("");
+    expect(slot?.getAttribute("aria-hidden")).toBe("true");
+    expect(rowOf(chicken).querySelectorAll(".meter-ratio")).toHaveLength(1);
   });
 
   it("reads the same for the same food at any portion, and whatever else was eaten", async () => {

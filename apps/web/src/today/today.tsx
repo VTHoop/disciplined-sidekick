@@ -115,7 +115,7 @@ export function TodayScreen({
   const tgt = useTargets(targets);
   const online = useOnline();
   const foodLog = useRef<FoodLogHandle>(null);
-  // The band whose breakdown the journal shows. Not saved: nothing is on when Today opens, and it stays on across days.
+  // The band whose per-calorie ratio the journal rows show. Not saved: nothing is on when Today opens, and it stays on across days.
   const [band, setBand] = useState<RatioBand | null>(null);
   // A lookup is running or a sheet is open: Log now waits.
   const [foodBusy, setFoodBusy] = useState(false);

@@ -61,6 +61,13 @@ describe("food.css meter", () => {
   it("prints the ratio in ink, which reaches 4.5:1 on the row", () => {
     expect(declsFor(css(), ".meter-ratio").color).toBe("var(--color-ink)");
   });
+
+  it("gives the ratio a fixed width that doesn't shrink, so every row's well is the same length and its 1× line lines up", () => {
+    const ratio = declsFor(css(), ".meter-ratio");
+    expect(ratio.flex).toBe("none");
+    expect(ratio.width).toBe("3.5rem");
+    expect(ratio["white-space"]).toBeUndefined();
+  });
 });
 
 describe("food.css", () => {

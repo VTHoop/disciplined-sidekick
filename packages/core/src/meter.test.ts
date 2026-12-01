@@ -93,6 +93,12 @@ describe("formatRatio", () => {
     expect(formatRatio(0.06)).toBe("0.1×");
   });
 
+  it("rounds before choosing the format at both edges", () => {
+    expect(formatRatio(9.95)).toBe("10×");
+    expect(formatRatio(0.05)).toBe("0.1×");
+    expect(formatRatio(0.049)).toBe("under 0.1×");
+  });
+
   it("prints nothing for no ratio", () => {
     expect(formatRatio(null)).toBe("");
   });
@@ -160,7 +166,12 @@ describe("ratioBar fills", () => {
       { kcal: 0, protein: 5, fruitVegG: 0 },
       TARGETS,
     );
-    expect(bar).toMatchObject({ ratio: null, left: 0, right: 0, text: "" });
+    expect(bar).toMatchObject({ left: 0, right: 0, text: "" });
+  });
+
+  it("shows an empty bar and no number when the goal isn't set", () => {
+    const bar = ratioBar("protein", CHICKEN, { ...TARGETS, protein: null });
+    expect(bar).toEqual({ left: 0, right: 0, text: "", label: "" });
   });
 });
 

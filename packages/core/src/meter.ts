@@ -15,8 +15,6 @@ export const RATIO_CAP: Record<RatioBand, number> = {
 
 /** A row's per-calorie bar for the band that's on. */
 export interface RatioBar {
-  /** (amount ÷ goal) ÷ (kcal ÷ calorie limit); null for a food with 0 kcal. */
-  ratio: number | null;
   /** How much of the left half is filled, 0 to 1. */
   left: number;
   /** How much of the right half is filled, 0 to 1. */
@@ -80,7 +78,6 @@ export function ratioBar(
           ? `No ${word}.`
           : `${text.replace("×", "")} times the ${word} per calorie your goal needs.`;
   return {
-    ratio,
     left: ratio === null ? 0 : clamp01(1 - ratio),
     right: ratio === null ? 0 : clamp01((ratio - 1) / (RATIO_CAP[band] - 1)),
     text,
