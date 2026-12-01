@@ -242,13 +242,14 @@
   background: var(--color-pillar-produce-fill);
 }
 
+/* A fixed width keeps every row's well the same length; "under 0.1×" wraps onto two lines rather than squeeze its well. */
 .meter-ratio {
   flex: none;
-  min-width: 3.5rem;
+  width: 3.5rem;
   color: var(--color-ink);
   font-weight: 700;
+  line-height: 1.1;
   text-align: right;
-  white-space: nowrap;
 }
 
 /* Guessed grams: a quiet text mark beside the grams, not a sticker. */

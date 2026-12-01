@@ -199,11 +199,14 @@ function Meter({
           )}
         </span>
       </span>
-      {bar.text && (
-        <span data-ratio aria-hidden="true" className="meter-ratio num">
-          {bar.text}
-        </span>
-      )}
+      {/* Empty for 0 kcal, but still there so every row's 1× line sits in the same place. */}
+      <span
+        {...(bar.text ? { "data-ratio": "" } : {})}
+        aria-hidden="true"
+        className="meter-ratio num"
+      >
+        {bar.text}
+      </span>
     </span>
   );
 }
