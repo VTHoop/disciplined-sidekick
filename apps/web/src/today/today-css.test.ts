@@ -286,11 +286,24 @@ describe("today.css visual separation", () => {
   });
 
   it("outlines the band that's on with 2 px of ink, and no other", () => {
-    const on = declsFor(css(), '.pillar-button[aria-pressed="true"]');
+    const on = declsFor(css(), '.pillar-button[aria-pressed="true"]::after');
     expect(on["box-shadow"]).toBe(
       "inset 0 0 0 var(--border-heavy) var(--color-ink)",
     );
     expect(declsFor(css(), ".pillar-button")["box-shadow"]).toBeUndefined();
+  });
+
+  it("paints the outline over the bar's fill, not under it, so it runs round the whole band", () => {
+    // The bar is a negative-z child of the button, so a shadow on the button itself is covered by the fill.
+    expect(
+      declsFor(css(), '.pillar-button[aria-pressed="true"]')["box-shadow"],
+    ).toBeUndefined();
+    const on = declsFor(css(), '.pillar-button[aria-pressed="true"]::after');
+    expect(on.content).toBe('""');
+    expect(on.position).toBe("absolute");
+    expect(on.inset).toBe("0");
+    expect(on["pointer-events"]).toBe("none");
+    expect(Number(on["z-index"])).toBeGreaterThan(0);
   });
 
   it("draws the keyboard focus ring inside the band, clear of the card's clipping and the pressed outline", () => {
