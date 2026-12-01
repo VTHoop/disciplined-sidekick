@@ -5,10 +5,9 @@ import {
   formatKcalGrouped,
   formatProtein,
   localDate,
-  meterLabel,
-  meterLanes,
-  type PillarKind,
+  type RatioBand,
   type ResolvedTargets,
+  ratioBar,
 } from "@disciplined-sidekick/core";
 import { useEffect, useRef, useState } from "react";
 import { fullDay } from "../day-label";
@@ -166,35 +165,45 @@ function ItemPanel({
   );
 }
 
-/** The item's lanes for the band that's on, in a well; the full width of a lane is the whole day. */
+/** The item's per-calorie bar for the band that's on: right of the 1× line the food is ahead of its calories, left it is behind; the ratio is printed after the well. */
 function Meter({
   item,
   selected,
   targets,
 }: {
   item: DayItem;
-  selected: PillarKind;
+  selected: RatioBand;
   targets: ResolvedTargets;
 }) {
-  const lanes = meterLanes(selected, item, targets);
+  const bar = ratioBar(selected, item, targets);
   return (
-    <span
-      data-meter
-      role="img"
-      aria-label={meterLabel(lanes)}
-      className="meter"
-    >
-      {lanes.map((lane) => (
-        <span key={lane.pillar} data-lane={lane.pillar} className="meter-lane">
-          {lane.share > 0 && (
+    <span data-meter-row className="meter-row">
+      <span data-meter role="img" aria-label={bar.label} className="meter">
+        <span data-half="left" className="meter-half">
+          {bar.left > 0 && (
             <span
-              data-lane-fill
+              data-fill="calories"
               className="meter-fill"
-              style={{ width: `${lane.fill * 100}%` }}
+              style={{ width: `${bar.left * 100}%` }}
             />
           )}
         </span>
-      ))}
+        <span data-centre className="meter-centre" />
+        <span data-half="right" className="meter-half">
+          {bar.right > 0 && (
+            <span
+              data-fill={selected}
+              className="meter-fill"
+              style={{ width: `${bar.right * 100}%` }}
+            />
+          )}
+        </span>
+      </span>
+      {bar.text && (
+        <span data-ratio aria-hidden="true" className="meter-ratio num">
+          {bar.text}
+        </span>
+      )}
     </span>
   );
 }
@@ -215,7 +224,7 @@ function Item({
 }: {
   entryId: string;
   item: DayItem;
-  selected: PillarKind | null;
+  selected: RatioBand | null;
   targets: ResolvedTargets;
   online: boolean;
   logNowBlocked: boolean;
@@ -331,8 +340,8 @@ export function EntryList({
   onLogNow,
 }: {
   entries: DayEntry[];
-  /** The pillar band that's on, whose share each row shows. */
-  selected: PillarKind | null;
+  /** The band that's on, whose per-calorie ratio each row shows. */
+  selected: RatioBand | null;
   targets: ResolvedTargets;
   online: boolean;
   leaving: ReadonlySet<string>;

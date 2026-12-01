@@ -1,5 +1,5 @@
 import type {
-  PillarKind,
+  RatioBand,
   ResolvedTargets,
   Totals,
 } from "@disciplined-sidekick/core";
@@ -7,7 +7,7 @@ import { PillarRow } from "./pillar-row";
 
 /**
  * The three pillars. `entry` is the unsaved entry on the "just logged" sheet.
- * `selected` and `onSelect` make the bands toggles; only Today's card passes them.
+ * `selected` and `onSelect` make the Protein and Fruit & veg bands toggles (Calories is never one); only Today's card passes them.
  */
 export function PriceCard({
   totals,
@@ -19,10 +19,10 @@ export function PriceCard({
   totals: Totals;
   targets: ResolvedTargets;
   entry?: Totals;
-  selected?: PillarKind | null;
-  onSelect?: (kind: PillarKind) => void;
+  selected?: RatioBand | null;
+  onSelect?: (kind: RatioBand) => void;
 }) {
-  const toggle = (kind: PillarKind) =>
+  const toggle = (kind: RatioBand) =>
     onSelect ? () => onSelect(kind) : undefined;
   return (
     <div data-price-card className="price-card">
@@ -32,8 +32,6 @@ export function PriceCard({
           total={totals.kcal}
           target={targets.calories}
           entry={entry?.kcal}
-          on={selected === "calories"}
-          onToggle={toggle("calories")}
         />
         <PillarRow
           kind="protein"
