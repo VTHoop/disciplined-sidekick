@@ -2,8 +2,8 @@ import {
   bandCaption,
   entryTotals,
   type FoodPreview,
-  type PillarKind,
   previewFromSavedItem,
+  type RatioBand,
   type ResolvedTargets,
   type Totals,
 } from "@disciplined-sidekick/core";
@@ -115,8 +115,8 @@ export function TodayScreen({
   const tgt = useTargets(targets);
   const online = useOnline();
   const foodLog = useRef<FoodLogHandle>(null);
-  // The band whose breakdown the journal shows. Not saved: nothing is on when Today opens, and it stays on across days.
-  const [band, setBand] = useState<PillarKind | null>(null);
+  // The band whose per-calorie ratio the journal rows show. Not saved: nothing is on when Today opens, and it stays on across days.
+  const [band, setBand] = useState<RatioBand | null>(null);
   // A lookup is running or a sheet is open: Log now waits.
   const [foodBusy, setFoodBusy] = useState(false);
   // Log now: a copy of the item, for the device's current day whichever day is viewed.
@@ -277,8 +277,8 @@ export function TodayScreen({
               <p>{NOTHING_LOGGED}</p>
             ) : (
               <>
-                {Object.values(loaded.targets).some(
-                  (t) => typeof t === "number",
+                {(["protein", "fruitVeg"] as const).some(
+                  (kind) => loaded.targets[kind] !== null,
                 ) && (
                   <p
                     data-caption

@@ -29,17 +29,18 @@ interface Props {
   onToggle?: () => void;
 }
 
-/** An eye beside the band's name: outline when off, white on a filled circle when on. */
-function Eye({ on }: { on: boolean }) {
+/** A horizontal-bars glyph beside the band's name: outline when off, white on a filled circle when on. */
+function BarsGlyph({ on }: { on: boolean }) {
   return (
     <span
       aria-hidden="true"
-      data-eye={on ? "on" : "off"}
-      className="pillar-eye"
+      data-glyph={on ? "on" : "off"}
+      className="pillar-glyph"
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-        <circle cx="12" cy="12" r="3" />
+        <line x1="4" y1="7" x2="20" y2="7" />
+        <line x1="4" y1="12" x2="15" y2="12" />
+        <line x1="4" y1="17" x2="18" y2="17" />
       </svg>
     </span>
   );
@@ -65,8 +66,12 @@ export function PillarRow({ kind, total, target, entry, on, onToggle }: Props) {
   const p = previewPillar(kind, total, entry ?? 0, target);
   const { after, hatch, shareText } = p;
   const solid = hatch ? hatch.from : after.fill;
-  // Only Today's band with a target toggles; the "just logged" card passes no onToggle.
-  const toggles = onToggle !== undefined && target !== null && !previewing;
+  // Only Today's Protein and Fruit & veg bands with a target toggle; Calories never does, and the "just logged" card passes no onToggle.
+  const toggles =
+    onToggle !== undefined &&
+    kind !== "calories" &&
+    target !== null &&
+    !previewing;
   const content = (
     <>
       <span className="sr-only">
@@ -79,7 +84,7 @@ export function PillarRow({ kind, total, target, entry, on, onToggle }: Props) {
         {formatPillarFigure(kind, after.total)}
       </span>
       <span aria-hidden="true" className="pillar-stickers">
-        {toggles && <Eye on={on === true} />}
+        {toggles && <BarsGlyph on={on === true} />}
         {after.over > 0 && (
           <span className="sticker sticker-over">
             {formatPillarFigure(kind, after.over)} over

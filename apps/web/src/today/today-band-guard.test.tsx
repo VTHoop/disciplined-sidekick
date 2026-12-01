@@ -44,7 +44,7 @@ describe("a band whose target is cleared", () => {
     expect(document.querySelectorAll("[aria-pressed=true]")).toHaveLength(0);
     expect(document.querySelectorAll("[data-meter]")).toHaveLength(0);
     expect(document.querySelector("[data-caption]")?.textContent).toBe(
-      "Tap a band above to see which foods filled it, and what they cost.",
+      "Tap Protein or Fruit & veg above to see how much each food gives per calorie.",
     );
     expect(screen.getByRole("link", { name: "Set a target" })).toBeTruthy();
   });

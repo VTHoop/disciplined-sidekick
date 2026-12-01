@@ -184,42 +184,61 @@
   margin-right: 2px;
 }
 
-/* The journal meter: a recessed well holding one lane per pillar. The full width of a lane is the whole day's limit or goal. */
-.meter {
-  display: grid;
-  gap: var(--space-4);
+/* The journal bar: a 12 px recessed well that starts empty at the left edge (0×) and fills right, linear, to the cap at the right edge (3× protein, 12× fruit & veg), with the ratio printed after it.
+   An unlabelled tick marks 1×. */
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
   margin-top: var(--space-8);
-  padding: var(--space-4);
-  border-radius: var(--radius-control);
+}
+
+.meter {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
   background: var(--color-meter-well);
   box-shadow: inset 0 1px 2px var(--color-meter-shadow);
 }
 
-.meter-lane {
-  --pillar-fill: var(--color-pillar-energy-fill);
-  height: 7px;
-  border-radius: var(--radius-full);
-  overflow: hidden;
-}
-
-.meter-lane[data-lane="protein"] {
-  --pillar-fill: var(--color-pillar-protein-fill);
-}
-
-.meter-lane[data-lane="fruitVeg"] {
-  --pillar-fill: var(--color-pillar-produce-fill);
-}
-
-/* Any share above 0 shows at least a 3 px stub. */
 .meter-fill {
   /* A span is inline, which ignores width and height. */
   display: block;
   box-sizing: border-box;
   height: 100%;
-  min-width: 3px;
-  border-radius: var(--radius-full);
-  background: var(--pillar-fill);
   box-shadow: inset 0 0 0 1px var(--color-meter-edge);
+}
+
+/* Only the selected band's own fill: there is no calorie fill. */
+.meter-fill[data-fill="protein"] {
+  background: var(--color-pillar-protein-fill);
+}
+
+.meter-fill[data-fill="fruitVeg"] {
+  background: var(--color-pillar-produce-fill);
+}
+
+/* The 1× tick, over the fill, in the edge colour that reaches 3:1 against the well and the fill. */
+.meter-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-meter-edge);
+}
+
+/* A fixed width keeps every row's well the same length; "under 0.1×" wraps onto two lines rather than squeeze its well. */
+.meter-ratio {
+  flex: none;
+  width: 3.5rem;
+  color: var(--color-ink);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: right;
 }
 
 /* Guessed grams: a quiet text mark beside the grams, not a sticker. */

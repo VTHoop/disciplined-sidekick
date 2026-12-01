@@ -313,14 +313,14 @@ describe("today.css visual separation", () => {
     expect(focus["z-index"]).toBeDefined();
   });
 
-  it("draws the eye as an outline when off and white on an ink circle when on", () => {
-    expect(declsFor(css(), '.pillar-eye[data-eye="on"]').background).toBe(
+  it("draws the bars glyph as an outline when off and white on an ink circle when on", () => {
+    expect(declsFor(css(), '.pillar-glyph[data-glyph="on"]').background).toBe(
       "var(--color-ink)",
     );
-    expect(declsFor(css(), '.pillar-eye[data-eye="on"]').color).toBe(
+    expect(declsFor(css(), '.pillar-glyph[data-glyph="on"]').color).toBe(
       "var(--color-surface-raised)",
     );
-    expect(declsFor(css(), ".pillar-eye").color).toBe(
+    expect(declsFor(css(), ".pillar-glyph").color).toBe(
       "var(--color-ink-muted-on-pillar)",
     );
   });
