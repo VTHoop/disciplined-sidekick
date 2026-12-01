@@ -165,7 +165,7 @@ function ItemPanel({
   );
 }
 
-/** The item's per-calorie bar for the band that's on: right of the 1× line the food is ahead of its calories, left it is behind; the ratio is printed after the well. */
+/** The item's per-calorie bar for the band that's on: empty at 0×, full at the cap, with a tick at 1×; the ratio is printed after the well. */
 function Meter({
   item,
   selected,
@@ -179,27 +179,20 @@ function Meter({
   return (
     <span data-meter-row className="meter-row">
       <span data-meter role="img" aria-label={bar.label} className="meter">
-        <span data-half="left" className="meter-half">
-          {bar.left > 0 && (
-            <span
-              data-fill="calories"
-              className="meter-fill"
-              style={{ width: `${bar.left * 100}%` }}
-            />
-          )}
-        </span>
-        <span data-centre className="meter-centre" />
-        <span data-half="right" className="meter-half">
-          {bar.right > 0 && (
-            <span
-              data-fill={selected}
-              className="meter-fill"
-              style={{ width: `${bar.right * 100}%` }}
-            />
-          )}
-        </span>
+        {bar.fill > 0 && (
+          <span
+            data-fill={selected}
+            className="meter-fill"
+            style={{ width: `${bar.fill * 100}%` }}
+          />
+        )}
+        <span
+          data-tick
+          className="meter-tick"
+          style={{ left: `${bar.tick * 100}%` }}
+        />
       </span>
-      {/* Empty for 0 kcal, but still there so every row's 1× line sits in the same place. */}
+      {/* Empty for 0 kcal, but still there so every row's 1× tick sits in the same place. */}
       <span
         {...(bar.text ? { "data-ratio": "" } : {})}
         aria-hidden="true"

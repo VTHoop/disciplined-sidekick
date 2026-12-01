@@ -19,10 +19,6 @@ export interface RatioBar {
   fill: number;
   /** Where the 1× tick sits along the bar, 0 to 1. */
   tick: number;
-  /** How much of the left half is filled, 0 to 1. */
-  left: number;
-  /** How much of the right half is filled, 0 to 1. */
-  right: number;
   /** The printed ratio, e.g. "2.4×"; empty for a food with 0 kcal. */
   text: string;
   /** The bar in words for assistive tech. */
@@ -82,10 +78,8 @@ export function ratioBar(
           ? `No ${word}.`
           : `${text.replace("×", "")} times the ${word} per calorie your goal needs.`;
   return {
-    fill: 0,
-    tick: 0,
-    left: ratio === null ? 0 : clamp01(1 - ratio),
-    right: ratio === null ? 0 : clamp01((ratio - 1) / (RATIO_CAP[band] - 1)),
+    fill: ratio === null ? 0 : clamp01(ratio / RATIO_CAP[band]),
+    tick: 1 / RATIO_CAP[band],
     text,
     label,
   };
