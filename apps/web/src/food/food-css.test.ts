@@ -26,43 +26,42 @@ describe("food.css meter", () => {
   });
 
   it("lays the bar out as boxes, since its parts are spans and an inline span ignores width and height", () => {
-    expect(declsFor(css(), ".meter").display).toBe("flex");
-    expect(declsFor(css(), ".meter-half").display).toBe("flex");
+    expect(declsFor(css(), ".meter").position).toBe("relative");
     expect(declsFor(css(), ".meter-fill").display).toBe("block");
   });
 
-  it("splits the well into two equal halves, the left one filling from the centre outwards", () => {
-    expect(declsFor(css(), ".meter-half").flex).toBe("1 1 0");
-    expect(
-      declsFor(css(), '.meter-half[data-half="left"]')["justify-content"],
-    ).toBe("flex-end");
-  });
-
-  it("draws the 1× line in the meter edge colour, which reaches 3:1 against the well and both fills", () => {
-    expect(declsFor(css(), ".meter-centre").background).toBe(
-      "var(--color-meter-edge)",
-    );
-  });
-
-  it("fills the left in the calorie fill, the right in the band's own, each with a faint dark edge", () => {
+  it("fills in the selected band's colour only, with a faint dark edge and no calorie fill", () => {
     const fill = declsFor(css(), ".meter-fill");
+    expect(fill.height).toBe("100%");
     expect(fill["box-shadow"]).toContain("var(--color-meter-edge)");
-    expect(
-      declsFor(css(), '.meter-fill[data-fill="calories"]').background,
-    ).toBe("var(--color-pillar-energy-fill)");
     expect(declsFor(css(), '.meter-fill[data-fill="protein"]').background).toBe(
       "var(--color-pillar-protein-fill)",
     );
     expect(
       declsFor(css(), '.meter-fill[data-fill="fruitVeg"]').background,
     ).toBe("var(--color-pillar-produce-fill)");
+    expect(declsFor(css(), '.meter-fill[data-fill="calories"]')).toEqual({});
+    expect(css()).not.toContain("pillar-energy-fill)");
+  });
+
+  it("draws the 1× tick across the well's full height in the meter edge colour, which reaches 3:1 against the well and the fill", () => {
+    const tick = declsFor(css(), ".meter-tick");
+    expect(tick.position).toBe("absolute");
+    expect(tick.top).toBe("0");
+    expect(tick.bottom).toBe("0");
+    expect(tick.background).toBe("var(--color-meter-edge)");
+  });
+
+  it("has no centre line or halves any more", () => {
+    expect(css()).not.toContain(".meter-centre");
+    expect(css()).not.toContain(".meter-half");
   });
 
   it("prints the ratio in ink, which reaches 4.5:1 on the row", () => {
     expect(declsFor(css(), ".meter-ratio").color).toBe("var(--color-ink)");
   });
 
-  it("gives the ratio a fixed width that doesn't shrink, so every row's well is the same length and its 1× line lines up", () => {
+  it("gives the ratio a fixed width that doesn't shrink, so every row's well is the same length and its 1× tick lines up", () => {
     const ratio = declsFor(css(), ".meter-ratio");
     expect(ratio.flex).toBe("none");
     expect(ratio.width).toBe("3.5rem");

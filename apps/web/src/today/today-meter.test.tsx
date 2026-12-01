@@ -35,11 +35,11 @@ const meters = () => [
   ...document.querySelectorAll<HTMLElement>("[data-meter]"),
 ];
 const rowOf = (m: HTMLElement) => m.closest("[data-meter-row]") as HTMLElement;
-const fill = (m: HTMLElement, side: "left" | "right") =>
-  m.querySelector<HTMLElement>(`[data-half="${side}"] [data-fill]`);
-/** A fill's width as a percent of its half. */
-const width = (m: HTMLElement, side: "left" | "right") =>
-  Number.parseFloat(fill(m, side)?.style.width ?? "NaN");
+const fill = (m: HTMLElement) => m.querySelector<HTMLElement>("[data-fill]");
+const tick = (m: HTMLElement) => m.querySelector<HTMLElement>("[data-tick]");
+/** A style's percent, e.g. the fill's width or the tick's left edge, as a number. */
+const percent = (value: string | undefined) =>
+  Number.parseFloat(value ?? "NaN");
 const printed = (m: HTMLElement) =>
   rowOf(m).querySelector("[data-ratio]")?.textContent;
 const caption = () => document.querySelector("[data-caption]");
@@ -159,83 +159,93 @@ describe("band toggles", () => {
 });
 
 describe("the journal bar", () => {
-  it("is one bar per row, centred on a line, in place of the two lanes", async () => {
+  it("is one one-sided bar per row, with a tick and no centre line or halves", async () => {
     const { user } = await open();
     await user.click(band("protein"));
     expect(meters()).toHaveLength(2);
     for (const m of meters()) {
-      expect(m.querySelectorAll("[data-centre]")).toHaveLength(1);
-      expect(m.querySelectorAll('[data-half="left"]')).toHaveLength(1);
-      expect(m.querySelectorAll('[data-half="right"]')).toHaveLength(1);
+      expect(m.querySelectorAll("[data-tick]")).toHaveLength(1);
+      expect(m.querySelector("[data-centre]")).toBeNull();
+      expect(m.querySelector("[data-half]")).toBeNull();
     }
   });
 
-  it("leaves the 1× line unlabelled and hidden from the bar's text", async () => {
+  it("leaves the 1× tick unlabelled and out of the bar's text", async () => {
     const { user } = await open();
     await user.click(band("protein"));
     const [chicken] = meters() as [HTMLElement];
-    expect(chicken.querySelector("[data-centre]")?.textContent).toBe("");
+    expect(tick(chicken)?.textContent).toBe("");
     expect(chicken.textContent).toBe("");
   });
 
-  it("fills the right half in protein, linear to 3×, for a food ahead of its calories", async () => {
+  it("puts the tick a third of the way along for Protein and a twelfth for Fruit & veg", async () => {
     const { user } = await open();
     await user.click(band("protein"));
-    const [chicken] = meters() as [HTMLElement];
-    expect(fill(chicken, "left")).toBeNull();
-    expect(width(chicken, "right")).toBeCloseTo(
-      ((CHICKEN_PROTEIN - 1) / 2) * 100,
+    expect(percent(tick(meters()[0] as HTMLElement)?.style.left)).toBeCloseTo(
+      100 / 3,
       6,
     );
-    expect(printed(chicken)).toBe("2.9×");
-  });
-
-  it("fills the left half, linear from 1× to 0×, for a food behind its calories", async () => {
-    const { user } = await open();
-    await user.click(band("protein"));
-    const [, berries] = meters() as [HTMLElement, HTMLElement];
-    expect(fill(berries, "right")).toBeNull();
-    expect(width(berries, "left")).toBeCloseTo((1 - BERRIES_PROTEIN) * 100, 6);
-    expect(printed(berries)).toBe("0.3×");
-  });
-
-  it("uses the produce fill to 12× with Fruit & veg on", async () => {
-    const { user } = await open();
     await user.click(band("fruitVeg"));
-    const [, berries] = meters() as [HTMLElement, HTMLElement];
-    expect(width(berries, "right")).toBeCloseTo(
-      ((BERRIES_PRODUCE - 1) / 11) * 100,
+    expect(percent(tick(meters()[0] as HTMLElement)?.style.left)).toBeCloseTo(
+      100 / 12,
       6,
     );
-    expect(printed(berries)).toBe("4.7×");
-    expect(fill(berries, "right")?.getAttribute("data-fill")).toBe("fruitVeg");
   });
 
-  it("fills the right half with the protein fill and the left with the calorie fill", async () => {
+  it("starts empty at the left edge and fills right, linear to 3× for Protein", async () => {
     const { user } = await open();
     await user.click(band("protein"));
     const [chicken, berries] = meters() as [HTMLElement, HTMLElement];
-    expect(fill(chicken, "right")?.getAttribute("data-fill")).toBe("protein");
-    expect(fill(berries, "left")?.getAttribute("data-fill")).toBe("calories");
+    expect(percent(fill(chicken)?.style.width)).toBeCloseTo(
+      (CHICKEN_PROTEIN / 3) * 100,
+      6,
+    );
+    expect(printed(chicken)).toBe("2.9×");
+    expect(percent(fill(berries)?.style.width)).toBeCloseTo(
+      (BERRIES_PROTEIN / 3) * 100,
+      6,
+    );
+    expect(printed(berries)).toBe("0.3×");
   });
 
-  it("fills the left half and prints 0× for a food with none of the goal", async () => {
+  it("fills linear to 12× with Fruit & veg on", async () => {
+    const { user } = await open();
+    await user.click(band("fruitVeg"));
+    const [, berries] = meters() as [HTMLElement, HTMLElement];
+    expect(percent(fill(berries)?.style.width)).toBeCloseTo(
+      (BERRIES_PRODUCE / 12) * 100,
+      6,
+    );
+    expect(printed(berries)).toBe("4.7×");
+  });
+
+  it("fills only in the selected band's colour, with no calorie fill anywhere", async () => {
+    const { user } = await open();
+    await user.click(band("protein"));
+    const [chicken] = meters() as [HTMLElement];
+    expect(fill(chicken)?.getAttribute("data-fill")).toBe("protein");
+    await user.click(band("fruitVeg"));
+    const [, berries] = meters() as [HTMLElement, HTMLElement];
+    expect(fill(berries)?.getAttribute("data-fill")).toBe("fruitVeg");
+    expect(document.querySelector('[data-fill="calories"]')).toBeNull();
+  });
+
+  it("shows an empty well and prints 0× for a food with none of the goal", async () => {
     const { user } = await open();
     await user.click(band("fruitVeg"));
     const [chicken] = meters() as [HTMLElement];
-    expect(width(chicken, "left")).toBe(100);
-    expect(fill(chicken, "right")).toBeNull();
+    expect(fill(chicken)).toBeNull();
     expect(printed(chicken)).toBe("0×");
     expect(chicken.getAttribute("aria-label")).toBe("No fruit & veg.");
   });
 
-  it("stops at a full right half past the cap, and prints the true value", async () => {
+  it("fills the whole bar past the cap, and prints the true value", async () => {
     const { user } = await open({
       entries: day(sampleItem({ kcal: 20, protein: 20, fruitVegG: 0 })),
     });
     await user.click(band("protein"));
     const [m] = meters() as [HTMLElement];
-    expect(width(m, "right")).toBe(100);
+    expect(percent(fill(m)?.style.width)).toBe(100);
     expect(printed(m)).toBe("16×");
   });
 
@@ -247,8 +257,7 @@ describe("the journal bar", () => {
     });
     await user.click(band("protein"));
     const [water] = meters() as [HTMLElement];
-    expect(fill(water, "left")).toBeNull();
-    expect(fill(water, "right")).toBeNull();
+    expect(fill(water)).toBeNull();
     expect(rowOf(water).querySelector("[data-ratio]")).toBeNull();
     expect(water.getAttribute("aria-label")).toBe("No calories.");
   });

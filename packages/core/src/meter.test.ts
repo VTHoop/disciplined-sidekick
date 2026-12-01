@@ -112,51 +112,54 @@ describe("ratioBar fills", () => {
     fruitVegG: (ratio * 800 * kcal) / 2200,
   });
 
-  it("leaves both halves empty at 1×", () => {
-    const bar = ratioBar("protein", withRatio(1), TARGETS);
-    expect(bar.left).toBeCloseTo(0, 10);
-    expect(bar.right).toBeCloseTo(0, 10);
-  });
-
-  it("fills the left half linearly from empty at 1× to full at 0×", () => {
-    const half = ratioBar("protein", withRatio(0.5), TARGETS);
-    expect(half.left).toBeCloseTo(0.5, 10);
-    expect(half.right).toBe(0);
-    const quarter = ratioBar("fruitVeg", withRatio(0.75), TARGETS);
-    expect(quarter.left).toBeCloseTo(0.25, 10);
-  });
-
-  it("fills the left half for a food with none of the goal, and prints 0×", () => {
-    const bar = ratioBar("fruitVeg", CHICKEN, TARGETS);
-    expect(bar.left).toBe(1);
-    expect(bar.right).toBe(0);
-    expect(bar.text).toBe("0×");
-  });
-
-  it("fills the right half linearly from empty at 1× to full at 3× for protein", () => {
-    const bar = ratioBar("protein", withRatio(2), TARGETS);
-    expect(bar.right).toBeCloseTo(0.5, 10);
-    expect(bar.left).toBe(0);
-    expect(ratioBar("protein", withRatio(3), TARGETS).right).toBeCloseTo(1, 10);
-  });
-
-  it("fills the right half from empty at 1× to full at 12× for fruit & veg", () => {
-    expect(ratioBar("fruitVeg", withRatio(6.5), TARGETS).right).toBeCloseTo(
+  it("starts empty at 0× and fills linearly to the cap at the right edge: 3× for protein", () => {
+    expect(ratioBar("protein", withRatio(0), TARGETS).fill).toBe(0);
+    expect(ratioBar("protein", withRatio(1.5), TARGETS).fill).toBeCloseTo(
       0.5,
       10,
     );
-    expect(ratioBar("fruitVeg", withRatio(12), TARGETS).right).toBeCloseTo(
+    expect(ratioBar("protein", withRatio(2), TARGETS).fill).toBeCloseTo(
+      2 / 3,
+      10,
+    );
+    expect(ratioBar("protein", withRatio(3), TARGETS).fill).toBeCloseTo(1, 10);
+  });
+
+  it("fills linearly to 12× for fruit & veg", () => {
+    expect(ratioBar("fruitVeg", withRatio(6), TARGETS).fill).toBeCloseTo(
+      0.5,
+      10,
+    );
+    expect(ratioBar("fruitVeg", withRatio(12), TARGETS).fill).toBeCloseTo(
       1,
       10,
     );
   });
 
-  it("stops at a full half past the cap, and prints the true value", () => {
+  it("marks 1× with a tick a third of the way along for protein and a twelfth for fruit & veg", () => {
+    expect(ratioBar("protein", CHICKEN, TARGETS).tick).toBeCloseTo(1 / 3, 10);
+    expect(ratioBar("fruitVeg", CHICKEN, TARGETS).tick).toBeCloseTo(1 / 12, 10);
+  });
+
+  it("fills exactly up to the tick at 1×", () => {
+    const protein = ratioBar("protein", withRatio(1), TARGETS);
+    expect(protein.fill).toBeCloseTo(protein.tick, 10);
+    const produce = ratioBar("fruitVeg", withRatio(1), TARGETS);
+    expect(produce.fill).toBeCloseTo(produce.tick, 10);
+  });
+
+  it("shows an empty well for a food with none of the goal, and prints 0×", () => {
+    const bar = ratioBar("fruitVeg", CHICKEN, TARGETS);
+    expect(bar.fill).toBe(0);
+    expect(bar.text).toBe("0×");
+  });
+
+  it("fills the whole bar past the cap, and prints the true value", () => {
     const protein = ratioBar("protein", withRatio(5), TARGETS);
-    expect(protein.right).toBe(1);
+    expect(protein.fill).toBe(1);
     expect(protein.text).toBe("5.0×");
     const produce = ratioBar("fruitVeg", withRatio(18), TARGETS);
-    expect(produce.right).toBe(1);
+    expect(produce.fill).toBe(1);
     expect(produce.text).toBe("18×");
   });
 
@@ -166,12 +169,12 @@ describe("ratioBar fills", () => {
       { kcal: 0, protein: 5, fruitVegG: 0 },
       TARGETS,
     );
-    expect(bar).toMatchObject({ left: 0, right: 0, text: "" });
+    expect(bar).toMatchObject({ fill: 0, text: "" });
   });
 
-  it("shows an empty bar and no number when the goal isn't set", () => {
+  it("shows an empty well and no number when the goal isn't set", () => {
     const bar = ratioBar("protein", CHICKEN, { ...TARGETS, protein: null });
-    expect(bar).toEqual({ left: 0, right: 0, text: "", label: "" });
+    expect(bar).toEqual({ fill: 0, tick: 1 / 3, text: "", label: "" });
   });
 });
 
